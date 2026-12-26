@@ -13,6 +13,7 @@ load_dotenv(BASE_DIR / ".env")
 
 
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
 api_key = os.getenv("GEMINI_API_KEY")
 if not api_key:
@@ -52,15 +53,26 @@ def correct_text(raw_text):
     if client is None:
         raise RuntimeError("Gemini client is not configured.")
 
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=raw_text,
-        config={
-            "system_instruction": SYSTEM_PROMPT,
-            "temperature": 0.1,
-            "response_mime_type": "application/json"
-        }
-    )
+    config = {
+        "system_instruction": SYSTEM_PROMPT,
+        "temperature": 0.1,
+        "response_mime_type": "application/json",
+    }
+    try:
+        response = client.models.generate_content(
+            model=MODEL,
+            contents=raw_text,
+            config=config,
+        )
+    except errors.APIError as error:
+        if error.code != 503 or FALLBACK_MODEL == MODEL:
+            raise
+        response = client.models.generate_content(
+            model=FALLBACK_MODEL,
+            contents=raw_text,
+            config=config,
+        )
+
     return json.loads(response.text)
 
 def save_outputs(data):

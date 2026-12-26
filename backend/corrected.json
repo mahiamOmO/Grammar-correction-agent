@@ -1,4 +1,15 @@
 {
-  "corrected_text": "This agent helps users fix grammar mistakes. It doesn't change the meaning but improves clarity. The writing looks more professional after correction.",
-  "notes": []
+  "corrected_text": "Yesterday I went to university and met my friends. We were very excited because our teacher gave us a new assignment. My friend didn't know how to solve the problem, so I helped him. We decided to work together, but nobody had enough time. I think we should complete the project before the deadline.",
+  "notes": [
+    "Changed 'goes' to 'went' for past tense.",
+    "Changed 'meet' to 'met' for past tense.",
+    "Changed 'was' to 'were' to match the plural subject 'We'.",
+    "Changed 'give' to 'gave' for past tense.",
+    "Changed 'don't knows' to 'didn't know' for correct past tense negative form.",
+    "Changed 'helps' to 'helped' for past tense.",
+    "Changed 'decides' to 'decided' for past tense.",
+    "Changed 'have' to 'had' for past tense.",
+    "Changed 'thinks' to 'think' to match present opinion with the current context.",
+    "Changed 'completes' to 'complete' to follow the modal verb 'should'."
+  ]
 }

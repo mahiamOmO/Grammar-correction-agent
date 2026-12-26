@@ -17,3 +17,7 @@
    ```
 
 3. Open `http://127.0.0.1:5000` in your browser.
+
+If the primary Gemini model is temporarily unavailable, the backend retries the
+correction using `gemini-3.5-flash-lite`. Set `GEMINI_FALLBACK_MODEL` in
+`backend/.env` to use a different fallback model.
