@@ -1,9 +1,4 @@
 {
   "corrected_text": "This agent helps users fix grammar mistakes. It doesn't change the meaning but improves clarity. The writing looks more professional after correction.",
-  "notes": [
-    "Changed 'help user' to 'helps users' for subject-verb agreement and pluralization.",
-    "Changed 'It dont' to 'It doesn't' to correct the contraction and verb form.",
-    "Added 'the' before 'meaning' and 'writing' for proper article usage.",
-    "Changed 'Writing look' to 'The writing looks' for correct subject-verb agreement."
-  ]
+  "notes": []
 }

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar Correction Agent</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(135deg, #f1eaff, #fffbe6);
+    min-height: 100vh; min-height: 100svh;
+    color: #3d3556; padding: 32px 16px;
+  }
+  main { max-width: 960px; margin: auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  h1 { color: #6d52b5; font-size: clamp(1.6rem, 5vw, 2rem); }
+  header p { color: #7a7194; margin-top: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .card {
+    background: #fff; border: 1px solid #e6dcfb; border-radius: 16px;
+    min-width: 0; padding: 18px; box-shadow: 0 8px 24px rgba(109, 82, 181, .08);
+  }
+  .card.out { background: #fffdf2; border-color: #f4e7a8; }
+  h2 { font-size: 1rem; color: #6d52b5; margin-bottom: 10px; }
+  textarea, #output {
+    display: block; width: 100%; min-width: 0; min-height: 220px;
+    padding: 12px; border-radius: 10px;
+    font: inherit; line-height: 1.6; color: inherit;
+  }
+  textarea { border: 1px solid #d9ccf7; background: #fbf9ff; resize: vertical; }
+  textarea:focus-visible, button:focus-visible { outline: 3px solid #9a7be0; outline-offset: 2px; }
+  #output { border: 1px dashed #e8d67a; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+  small { color: #8a82a3; }
+  button {
+    min-height: 44px; border: 0; border-radius: 10px; padding: 10px 20px;
+    cursor: pointer; font: inherit; font-weight: 600;
+    background: #c9b6f7; color: #33245e;
+  }
+  button.copy { background: #fbe88c; color: #5a4a00; }
+  button:hover { filter: brightness(.96); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  #error {
+    display: none; margin-top: 16px; padding: 12px; border-radius: 10px;
+    background: #ffecec; color: #9b2c2c;
+  }
+  #notesCard { margin-top: 18px; display: none; }
+  li { margin: 6px 0; line-height: 1.5; }
+  ul { padding-left: 20px; }
+  @media (max-width: 700px) {
+    body { padding: 24px 14px; }
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .card { padding: 16px; }
+    textarea, #output { min-height: 180px; }
+  }
+  @media (max-width: 380px) {
+    body { padding: 18px 10px; }
+    .row { align-items: stretch; }
+    button { padding-inline: 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>✨ Grammar Correction Agent</h1>
+    <p>Fix grammar, spelling and punctuation without changing your meaning.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Your text</h2>
+      <textarea id="input" aria-label="Text to correct" maxlength="10000" placeholder="Write or paste your text here..."></textarea>
+      <div class="row">
+        <small id="count">0 / 10000</small>
+        <button id="fix">Correct Grammar</button>
+      </div>
+    </section>
+
+    <section class="card out">
+      <h2>Corrected text</h2>
+      <div id="output" aria-label="Corrected text"></div>
+      <div class="row">
+        <small id="status" aria-live="polite"></small>
+        <button id="copy" class="copy">Copy</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="error"></div>
+
+  <section class="card" id="notesCard">
+    <h2>What changed</h2>
+    <ul id="notes"></ul>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function updateCount() {
+    const text = $("input").value;
+    $("count").textContent = `${text.length} / 10000`;
+    $("fix").disabled = !text.trim();
+  }
+
+  function showError(message) {
+    $("error").textContent = message;
+    $("error").style.display = message ? "block" : "none";
+  }
+
+  function showResult(data) {
+    $("output").textContent = data.corrected_text || "";
+    $("copy").disabled = !$("output").textContent;
+    $("notes").replaceChildren(...(data.notes || []).map((note) => {
+      const li = document.createElement("li");
+      li.textContent = note;
+      return li;
+    }));
+    $("notesCard").style.display = data.notes?.length ? "block" : "none";
+  }
+
+  async function correctText() {
+    showError("");
+    $("fix").disabled = true;
+    $("status").textContent = "Correcting...";
+    try {
+      const res = await fetch("/api/correct", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: $("input").value }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      showResult(data);
+      $("status").textContent = "Done ✓";
+    } catch (e) {
+      $("status").textContent = "";
+      showResult({});
+      showError(e.message || "Server er sathe connect kora jayni.");
+    } finally {
+      $("fix").disabled = !$("input").value.trim();
+    }
+  }
+
+  $("input").value = "";
+  showResult({});
+  updateCount();
+  $("input").addEventListener("input", updateCount);
+  $("fix").addEventListener("click", correctText);
+  $("copy").addEventListener("click", async () => {
+    await navigator.clipboard.writeText($("output").textContent);
+    $("status").textContent = "Copied ✓";
+  });
+</script>
+</body>
+</html>

@@ -11,6 +11,9 @@ from google.genai import errors
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
+
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+
 api_key = os.getenv("GEMINI_API_KEY")
 if not api_key:
     CONFIG_ERROR = "GEMINI_API_KEY is missing. Add a valid Gemini API key to .env."
@@ -50,7 +53,7 @@ def correct_text(raw_text):
         raise RuntimeError("Gemini client is not configured.")
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model=MODEL,
         contents=raw_text,
         config={
             "system_instruction": SYSTEM_PROMPT,
