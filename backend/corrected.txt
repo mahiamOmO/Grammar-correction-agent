@@ -1,0 +1,4 @@
+Corrected Text (2026-12-26)
+=============================================
+
+This agent helps users fix grammar mistakes. It doesn't change the meaning but improves clarity. The writing looks more professional after correction.
